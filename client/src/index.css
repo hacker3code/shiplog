@@ -1,13 +1,1 @@
-:root {
-  color-scheme: dark;
-  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-html { min-width: 320px; min-height: 100%; background: #0b1018; }
-body { min-width: 320px; min-height: 100vh; margin: 0; background: #0b1018; }
-button, input, select, textarea { font: inherit; }
-button { cursor: pointer; }
+﻿:root{color-scheme:light;font-family:Inter,"DM Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}html{min-width:320px;min-height:100%;background:#f5f7fa}body{min-width:320px;min-height:100vh;margin:0;background:#f5f7fa}button,input,select,textarea{font:inherit}button{cursor:pointer}
