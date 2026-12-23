@@ -103,7 +103,7 @@ function registerResource(resource, config) {
       if (update.status === 'resolved') update.resolvedAt = new Date();
       else if (update.status) update.resolvedAt = null;
     }
-    const doc = await config.model.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true }).populate(config.populate);
+    const doc = await config.model.findByIdAndUpdate(req.params.id, update, { returnDocument: 'after', runValidators: true }).populate(config.populate);
     await logActivity({ action: 'updated', entityType: config.type, entityId: doc._id, description: `${entityName(config.type)} ${doc.name || doc.version || doc.title} updated` });
     res.json({ success: true, data: doc });
   }));

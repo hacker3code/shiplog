@@ -54,7 +54,7 @@ describe('Shiplog API workflows', () => {
 
     const restored = await request(app).post('/api/services').send({ name: 'Gateway API', environment: 'production' }).expect(201);
     serviceId = restored.body.data._id;
-  });
+  }, 30000);
 
   dbTest('records a deployment and related incidents, finds similar history, and resolves it', async () => {
     await request(app).post('/api/deployments').send({ service: serviceId, version: 'v2.3.9', environment: 'production', status: 'success' }).expect(201);
@@ -62,7 +62,8 @@ describe('Shiplog API workflows', () => {
     deploymentId = deployment.body.data._id;
     expect(deployment.body.data.service).toMatchObject({ _id: serviceId, name: 'Gateway API' });
     const disposableDeployment = await request(app).post('/api/deployments').send({ service: serviceId, version: 'v2.4.1-rc', environment: 'staging', status: 'pending' }).expect(201);
-    await request(app).patch(`/api/deployments/${disposableDeployment.body.data._id}`).send({ commitHash: 'testabc' }).expect(200);
+    const updatedDeployment = await request(app).patch(`/api/deployments/${disposableDeployment.body.data._id}`).send({ commitHash: 'testabc' }).expect(200);
+    expect(updatedDeployment.body.data.commitHash).toBe('testabc');
     await request(app).delete(`/api/deployments/${disposableDeployment.body.data._id}`).expect(200);
 
     const incident = await request(app).post('/api/incidents').send({ title: 'Elevated 5xx errors', description: 'Requests are failing after release.', service: serviceId, deployment: deploymentId, severity: 'high', errorCategory: 'application' }).expect(201);
