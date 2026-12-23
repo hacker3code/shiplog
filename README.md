@@ -41,7 +41,7 @@ scripts/dev.js              Root development process launcher
 
 ## Setup
 
-Install project dependencies if this is a fresh checkout (they are already installed in the development workspace):
+Install project dependencies if this is a fresh checkout:
 
 ```powershell
 npm install --prefix server
@@ -72,14 +72,14 @@ VITE_API_URL=http://localhost:5000/api
 VITE_API_TARGET=http://localhost:5000
 ```
 
-`server/.env.example` lists `PORT`, `NODE_ENV`, `MONGODB_URI`, and `CLIENT_URL`. `CLIENT_URL` is a comma-separated allowlist of browser origins; in production set it to the exact deployed frontend origin(s), for example `https://shiplog.example.com`. `VITE_API_URL` is public configuration and should point to the deployed API's `/api` base URL. No secrets belong in `client/.env` or any `VITE_*` variable.
+`server/.env.example` lists `PORT`, `NODE_ENV`, `MONGODB_URI`, `MONGODB_TEST_URI`, and `CLIENT_URL`. `CLIENT_URL` is a comma-separated allowlist of browser origins; in production set it to the exact deployed frontend origin(s). `VITE_API_URL` is public configuration and should point to the deployed API's `/api` base URL. No secrets belong in `client/.env` or any `VITE_*` variable.
 
 ### Deployment configuration
 
 - Configure `MONGODB_URI`, `PORT`, `NODE_ENV=production`, and `CLIENT_URL` as backend deployment environment variables. Do not use a `MONGODB_TEST_URI` for the deployed service.
 - Configure `VITE_API_URL=https://<your-api-host>/api` at frontend build time, then run `npm run build` and deploy the generated `client/dist` directory to a static host.
 - Deploy the Express service with `npm start --prefix server` (or the host's equivalent). The existing `GET /api/health` endpoint reports API readiness and MongoDB connection state; configure the platform health probe to use it.
-- Use HTTPS for both deployed origins and allow only the exact frontend origin(s) in `CLIENT_URL`. CORS is environment-configured and does not expose database credentials.
+- Use HTTPS for both deployed origins and allow only the exact frontend origin(s) in `CLIENT_URL`.
 - For local development, `npm run dev` starts the Vite frontend and starts Express only when `server/.env` contains a MongoDB URI.
 
 ## API
@@ -111,17 +111,35 @@ npm run build
 npm test
 ```
 
-Health, invalid-body, invalid-pagination, malformed-ID and API error behavior tests run without MongoDB. Database CRUD, persistence, pagination, incident matching, analytics/risk, rollback recommendation and activity tests run only when `MONGODB_TEST_URI` points to an available **dedicated test database**:
+The project test suite includes health, validation, resource CRUD, deployment/incident workflows, overview/activity, not-found handling and persistence checks. The MongoDB integration tests use `MONGODB_TEST_URI` when configured. It must point to a dedicated test database: the integration setup drops the selected test database before running. Never point it to development or production data. Without a test database, database-backed tests may be skipped rather than executed.
 
-```powershell
-$env:MONGODB_TEST_URI = "mongodb://127.0.0.1:27017/shiplog_test"
-npm test
-```
+## Code0 AI-assisted development
 
-The integration suite drops the selected test database before running. Never point `MONGODB_TEST_URI` to development or production data. Without this variable the database-backed tests are skipped, not passed.
+I used the **Code0 VS Code extension** during development to understand the codebase, trace workflows, investigate a bug, plan a focused change and review the result. AI suggestions were treated as a starting point; I checked the relevant source code and verified the resulting behaviour.
 
-## Demo limitations
+| Development activity | How Code0 assisted | What I independently checked | Outcome |
+| --- | --- | --- | --- |
+| Codebase and architecture understanding | Analysed the React, Express, route, model and test structure to build an overview of the application. | Followed the imports and inspected the corresponding client, server and model files. | Established how the main application layers fit together before making changes. |
+| Deployment workflow tracing | Traced the deployment workflow across the UI, API route and MongoDB model. | Exercised the deployment API and checked the returned records and related service references. | Confirmed how deployment data flows through the application. |
+| Dashboard dependency analysis | Identified the API-backed data and dependencies used by the overview dashboard. | Compared the dashboard's displayed information with the overview API response and persisted records. | Improved understanding of how dashboard metrics are derived. |
+| Mongoose deprecation investigation | Helped investigate the deprecated `new: true` option and plan a small, targeted replacement. | Reviewed the diff, ran lint and build, and ran the backend test suite; all 7 tests passed. | Replaced it with `returnDocument: 'after'` and added a response assertion for the deployment update. |
+| Implementation planning and review | Helped prepare the change plan and inspect the proposed implementation for regressions and security concerns. | Reviewed the changed files, checked the PR diff and confirmed the branch merged into `main`. | Merged the focused fix in [PR #1](https://github.com/hacker3code/shiplog/pull/1). |
 
-- This is a single-user demonstration environment. Authentication and multi-user authorization are intentionally not implemented; activity attribution uses the clearly labelled `Demo User` identity.
+**Human verification:** The final implementation was reviewed against the actual source and exercised through the available lint, production build and backend tests. Code0 did not replace running or checking the application.
+
+## Screenshots and demonstration
+
+Add genuine screenshots of the running application to `docs/screenshots/` and embed them here before submission. Suggested captures:
+
+- Overview dashboard with live API-backed metrics.
+- Services list and create/edit workflow.
+- Deployments list and deployment details.
+- Incidents list showing status and resolution workflow.
+
+A short screen recording demonstrating one complete workflow is also useful. Do not include credentials, tokens, private customer data or environment-file contents in screenshots.
+
+## Known limitations
+
+- This is a single-user demonstration environment. Authentication and multi-user authorization are not implemented; activity attribution uses the clearly labelled `Demo User` identity.
 - MongoDB must be installed/configured separately; the application does not silently substitute browser or in-memory data.
-- No public repository or hosted demo URL has been configured by this project yet.
+- A hosted demo URL has not been configured. Run the application locally using the setup instructions above.
